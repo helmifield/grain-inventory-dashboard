@@ -1129,44 +1129,23 @@
       "location_tag": "outside office"
     }
   ],
-  "additional_items": [
-    {
-      "item": "Beam",
-      "description": "14 × 14 × 250",
-      "qty": 3,
-      "category": "Beam",
-      "volume_cbm": null,
-      "source": "from Blu, Nov 2026",
-      "location_tag": "outside office",
-      "note": "Dimensions preserved exactly as supplied; unit and length convention not clarified."
-    },
-    {
-      "item": "Tabletops",
-      "description": "Dimensions not supplied",
-      "qty": null,
-      "category": "Tabletops",
-      "source": "from Blu, Nov 2026",
-      "location_tag": "outside office",
-      "note": "Quantity and dimensions TBC."
-    },
-    {
-      "item": "Table set",
-      "description": "Details not supplied",
-      "qty": null,
-      "category": "Table set",
-      "source": "from Blu, Nov 2026",
-      "location_tag": "outside office",
-      "note": "Quantity and specifications TBC."
-    },
-    {
-      "item": "Drums",
-      "description": "Details not supplied",
-      "qty": 6,
-      "category": "Drums",
-      "volume_cbm": null,
-      "source": "from Blu, Nov 2026",
-      "location_tag": "outside office",
-      "note": "Dimensions and volume not supplied."
-    }
-  ]
+  "pdf_reference": {
+    "source": "Bambu and Blu: list for Helmi to check · 4 Dec 2026 · page 2",
+    "entries": [
+      {
+        "label": "Thick beams, up to 14 cm",
+        "pcs": 19,
+        "cbm": 1.039,
+        "detail": "16 in the dashboard and 3 moved in November"
+      },
+      {
+        "label": "40 mm pieces, moved in November",
+        "pcs": 86,
+        "cbm": 0.965,
+        "detail": "PDF description"
+      }
+    ],
+    "bambu_total_context": "PDF overall Bambu total (not the Blue list): 2,748 pcs, 11.092 m³, and 6 drums.",
+    "excel_pdf_note": "Data note: the table above contains only the 86 records from the Excel workbook. The Excel profiles include 28, 40, 50 and 60 mm thicknesses; the PDF describes the 86 moved pieces as 40 mm."
+  }
 }
