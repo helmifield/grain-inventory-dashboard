@@ -786,6 +786,43 @@ body.pointer-hover .cursor-ring{
 </section>
 
 
+
+<!-- ADDITIVE VIEW: OUTSIDE OFFICE / BLU INVENTORY -->
+<style>
+#bluInventoryPanel{display:none;margin-top:18px;border-top:1px solid var(--line);background:var(--paper);padding:20px 0}
+#bluInventoryPanel.active{display:block}
+.blu-summary{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0 18px;color:var(--muted);font-size:10px}
+.blu-summary strong{color:var(--ink);font-size:17px;font-weight:600}
+.blu-tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:9px;color:var(--muted)}
+.blu-table{width:100%;min-width:850px;border-collapse:collapse}
+.blu-table th,.blu-table td{height:37px;padding:8px 12px;border-bottom:1px solid var(--soft);font-size:10px;text-align:left}
+.blu-table th{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.blu-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.blu-head h3{font-size:22px;font-weight:500;letter-spacing:-.04em;margin:0}
+.blu-note{color:var(--muted);font-size:10px;line-height:1.6;margin-top:12px}
+</style>
+<section id="bluInventoryPanel" aria-label="Outside Office Blu Inventory">
+  <div class="blu-head">
+    <div><div class="kicker">from Blu, Nov 2026 · outside office</div><h3>Outside office inventory</h3></div>
+    <span class="blu-tag">Separate from master inventory</span>
+  </div>
+  <div class="blu-summary">
+    <span><strong id="bluPcs">86</strong><br>timber pcs</span>
+    <span><strong id="bluCbm">0.965</strong><br>timber CBM</span>
+    <span><strong id="bluLength">240.85 m</strong><br>total length</span>
+    <span><strong>3</strong><br>beams · 14×14×250</span>
+    <span><strong>6</strong><br>drums</span>
+  </div>
+  <div class="table-shell">
+    <table class="blu-table">
+      <thead><tr><th>Record ID</th><th>Item</th><th>Thickness</th><th>Width</th><th>Length</th><th>Qty</th><th>CBM</th><th>Source</th></tr></thead>
+      <tbody id="bluTimberRows"></tbody>
+    </table>
+  </div>
+  <div id="bluAdditionalItems" class="blu-note"></div>
+  <div class="blu-note">Tabletops and table set are included as categories with quantity/specifications marked TBC because the supplied workbook does not list dimensions or quantities for those items. Beam dimensions are displayed exactly as supplied; their unit convention is not stated.</div>
+</section>
+
 <section class="toolbar">
 
   <div class="search-wrap">
@@ -1174,6 +1211,45 @@ function initialize(){
    VIEWS
    --------------------------------------------------------- */
 
+
+const BLU_VIEW = "Outside Office / Blu Inventory";
+function hideBluView(){
+  document.getElementById("bluInventoryPanel").classList.remove("active");
+  document.querySelector(".table-shell").style.display = "";
+  document.querySelector(".meta-row").style.display = "";
+  document.querySelector(".view-footer").style.display = "";
+}
+async function showBluView(){
+  activeView = BLU_VIEW;
+  search.value = "";
+  gradeFilter.value = "";
+  rackFilter.value = "";
+  statusFilter.value = "";
+  sortKey = null;
+  moreWrap.classList.remove("open");
+  document.getElementById("bluInventoryPanel").classList.add("active");
+  document.querySelector(".table-shell").style.display = "none";
+  document.querySelector(".meta-row").style.display = "none";
+  document.querySelector(".view-footer").style.display = "none";
+  try{
+    const response = await fetch("./outside-office-blu-inventory.json",{cache:"no-store"});
+    if(!response.ok) throw new Error("Blu inventory data unavailable");
+    const blu = await response.json();
+    const fmt = n => Number(n||0).toLocaleString("en-US");
+    document.getElementById("bluPcs").textContent = fmt(blu.summary.timber_pcs);
+    document.getElementById("bluCbm").textContent = Number(blu.summary.timber_cbm).toFixed(3);
+    document.getElementById("bluLength").textContent = Number(blu.summary.timber_total_length_m).toFixed(2)+" m";
+    document.getElementById("bluTimberRows").innerHTML = (blu.timber_records||[]).map(r =>
+      `<tr><td class="piece-id">${escapeHTML(r.record_id)}</td><td>${escapeHTML(r.item)}</td><td>${fmt(r.thickness_mm)} mm</td><td>${fmt(r.width_mm)} mm</td><td>${fmt(r.length_mm)} mm</td><td>${fmt(r.qty)}</td><td>${Number(r.volume_cbm||0).toFixed(5)}</td><td><span class="blu-tag">${escapeHTML(r.source)}</span></td></tr>`
+    ).join("");
+    document.getElementById("bluAdditionalItems").innerHTML = (blu.additional_items||[]).map(x =>
+      `<div><b>${escapeHTML(x.item)}</b> — ${escapeHTML(x.description)} · Qty: ${x.qty==null?"TBC":fmt(x.qty)} · ${escapeHTML(x.note||"")}</div>`
+    ).join("");
+  }catch(error){
+    document.getElementById("bluTimberRows").innerHTML = '<tr><td colspan="8">Unable to load Blu inventory data.</td></tr>';
+  }
+}
+
 function makeViewButton(
   rawName
 ){
@@ -1215,6 +1291,12 @@ function makeViewButton(
   button.addEventListener(
     "click",
     function(){
+
+      if(name === BLU_VIEW){
+        showBluView();
+        return;
+      }
+      hideBluView();
 
       activeView =
         name;
@@ -1262,12 +1344,10 @@ function buildViews(){
     "";
 
 
-  const views =
-    Array.isArray(
-      DATA.views
-    )
-      ? DATA.views
-      : ["Master"];
+  const views = [
+    ...(Array.isArray(DATA.views) ? DATA.views : ["Master"]),
+    BLU_VIEW
+  ];
 
 
   /*
