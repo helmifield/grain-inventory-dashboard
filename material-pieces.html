@@ -810,12 +810,7 @@ body.pointer-hover .cursor-ring{
     <span><strong id="bluCbm">0.965</strong><br>total CBM</span>
     <span><strong id="bluLength">240.85 m</strong><br>total length</span>
   </div>
-  <div class="table-shell">
-    <table class="blu-table">
-      <thead><tr><th>No.</th><th>Thickness (mm)</th><th>Width (mm)</th><th>Length (mm)</th><th>Volume (CBM)</th></tr></thead>
-      <tbody id="bluTimberRows"></tbody>
-    </table>
-  </div>
+  <div class="blu-note">Thick beams (up to 14 cm): 19 pcs · 1.039 CBM (16 in the dashboard + 3 moved in November).</div>
 </section>
 
 <section class="toolbar">
@@ -1018,6 +1013,7 @@ body.pointer-hover .cursor-ring{
 
 
 let DATA = null;
+let BLU_DATA = [];
 
 let activeView = "Master";
 
@@ -1061,6 +1057,13 @@ const clearFilter =
 
 const tbody =
   document.getElementById("tbody");
+
+const mainTableHead = document.querySelector(".table-shell thead tr");
+const mainTableColgroup = document.querySelector(".table-shell colgroup");
+const originalTableHead = mainTableHead.innerHTML;
+const originalTableColgroup = mainTableColgroup.innerHTML;
+const filterButtonElement = document.getElementById("filterButton");
+const searchPlaceholder = search.placeholder;
 
 const loading =
   document.getElementById("loading");
@@ -1208,11 +1211,35 @@ function initialize(){
 
 
 const BLU_VIEW = "Blue";
+function setBlueTableColumns(enabled){
+  if(enabled){
+    mainTableHead.innerHTML = `
+      <th data-key="piece_no">No.</th>
+      <th data-key="thickness_mm">Thickness (mm)</th>
+      <th data-key="width_mm">Width (mm)</th>
+      <th data-key="length_mm">Length (mm)</th>
+      <th data-key="volume_cbm">Volume (CBM)</th>`;
+    mainTableColgroup.innerHTML = `
+      <col style="width:12%"><col style="width:18%"><col style="width:18%"><col style="width:22%"><col style="width:30%">`;
+    search.placeholder = "Search Excel no. or dimensions...";
+    filterButtonElement.style.display = "none";
+    filterPanel.classList.remove("open");
+    filterPanel.style.display = "none";
+  }else{
+    mainTableHead.innerHTML = originalTableHead;
+    mainTableColgroup.innerHTML = originalTableColgroup;
+    search.placeholder = searchPlaceholder;
+    filterButtonElement.style.display = "";
+    filterPanel.style.display = "";
+  }
+  bindSortHeaders();
+}
 function hideBluView(){
   document.getElementById("bluInventoryPanel").classList.remove("active");
   document.querySelector(".table-shell").style.display = "";
   document.querySelector(".meta-row").style.display = "";
   document.querySelector(".view-footer").style.display = "";
+  setBlueTableColumns(false);
 }
 async function showBluView(){
   activeView = BLU_VIEW;
@@ -1221,32 +1248,30 @@ async function showBluView(){
   rackFilter.value = "";
   statusFilter.value = "";
   sortKey = null;
+  sortDirection = 1;
   moreWrap.classList.remove("open");
   document.getElementById("bluInventoryPanel").classList.add("active");
-  document.querySelector(".table-shell").style.display = "none";
-  document.querySelector(".meta-row").style.display = "none";
+  document.querySelector(".table-shell").style.display = "";
+  document.querySelector(".meta-row").style.display = "";
   document.querySelector(".view-footer").style.display = "";
-  document.getElementById("viewName").textContent = "Blue";
-  document.getElementById("footPcs").textContent = "86";
-  document.getElementById("footCbm").textContent = "0.965";
-  document.getElementById("footLines").textContent = "86";
+  setBlueTableColumns(true);
   try{
     const response = await fetch("./outside-office-blu-inventory.json",{cache:"no-store"});
-    if(!response.ok) throw new Error("Blu inventory data unavailable");
+    if(!response.ok) throw new Error("Blue Excel data unavailable");
     const blu = await response.json();
+    BLU_DATA = blu.timber_records || [];
     const fmt = n => Number(n||0).toLocaleString("en-US");
     document.getElementById("bluPcs").textContent = fmt(blu.summary.timber_pcs);
     document.getElementById("bluCbm").textContent = Number(blu.summary.timber_cbm).toFixed(3);
     document.getElementById("bluLength").textContent = Number(blu.summary.timber_total_length_m).toFixed(2)+" m";
-    document.getElementById("bluTimberRows").innerHTML = (blu.timber_records||[]).map(r =>
-      `<tr><td class="piece-id">${fmt(r.piece_no)}</td><td>${fmt(r.thickness_mm)}</td><td>${fmt(r.width_mm)}</td><td>${fmt(r.length_mm)}</td><td>${Number(r.volume_cbm||0).toFixed(6)}</td></tr>`
-    ).join("");
-    document.getElementById("viewName").textContent = "Blue";
-    document.getElementById("footPcs").textContent = fmt(blu.summary.timber_pcs);
-    document.getElementById("footCbm").textContent = Number(blu.summary.timber_cbm).toFixed(3);
-    document.getElementById("footLines").textContent = fmt((blu.timber_records||[]).length);
+    render();
   }catch(error){
-    document.getElementById("bluTimberRows").innerHTML = '<tr><td colspan="5">Unable to load Blue inventory data.</td></tr>';
+    BLU_DATA = [];
+    tbody.innerHTML = '<tr><td colspan="5">Unable to load Blue Excel data.</td></tr>';
+    document.getElementById("viewName").textContent = "Blue";
+    footPcs.textContent = "0";
+    footCbm.textContent = "0.000";
+    footLines.textContent = "0";
   }
 }
 
@@ -1625,7 +1650,7 @@ function getRows(){
 
   }else if(activeView === BLU_VIEW){
 
-    rows = [];
+    rows = BLU_DATA.slice();
 
   }else{
 
@@ -1658,18 +1683,18 @@ function getRows(){
     function(row){
 
       const searchable =
-        [
-          row.piece_id,
-          row.material,
-          row.grade,
-          row.rack,
-          row.status,
-          row.thickness,
-          row.width,
-          row.length
-        ]
-        .join(" ")
-        .toLowerCase();
+        activeView === BLU_VIEW
+        ? [row.piece_no,row.thickness_mm,row.width_mm,row.length_mm,row.volume_cbm].join(" ").toLowerCase()
+        : [
+            row.piece_id,
+            row.material,
+            row.grade,
+            row.rack,
+            row.status,
+            row.thickness,
+            row.width,
+            row.length
+          ].join(" ").toLowerCase();
 
 
       if(
@@ -1684,7 +1709,7 @@ function getRows(){
       }
 
 
-      if(
+      if(activeView !== BLU_VIEW &&
         gradeFilter.value &&
         row.grade !==
         gradeFilter.value
@@ -1695,7 +1720,7 @@ function getRows(){
       }
 
 
-      if(
+      if(activeView !== BLU_VIEW &&
         rackFilter.value &&
         row.rack !==
         rackFilter.value
@@ -1706,7 +1731,7 @@ function getRows(){
       }
 
 
-      if(
+      if(activeView !== BLU_VIEW &&
         statusFilter.value &&
         row.status !==
         statusFilter.value
@@ -1808,40 +1833,13 @@ function render(){
     );
 
 
-  const pcs =
-    rows.reduce(
-      function(sum,row){
+  const isBlue = activeView === BLU_VIEW;
+  const pcs = isBlue ? rows.length : rows.reduce((sum,row) => sum + Number(row.qty || 0),0);
+  const cbm = isBlue ? rows.reduce((sum,row) => sum + Number(row.volume_cbm || 0),0) : rows.reduce((sum,row) => sum + Number(row.cbm || 0),0);
 
-        return (
-          sum +
-          Number(
-            row.qty || 0
-          )
-        );
-
-      },
-      0
-    );
-
-
-  const cbm =
-    rows.reduce(
-      function(sum,row){
-
-        return (
-          sum +
-          Number(
-            row.cbm || 0
-          )
-        );
-
-      },
-      0
-    );
-
-
-  meta.textContent =
-    `${formatNumber(rows.length)} pieces shown · ${formatNumber(pcs)} pcs`;
+  meta.textContent = isBlue
+    ? `${formatNumber(rows.length)} Excel records shown`
+    : `${formatNumber(rows.length)} pieces shown · ${formatNumber(pcs)} pcs`;
 
 
   viewName.textContent =
@@ -1872,79 +1870,28 @@ function render(){
       : "block";
 
 
-  tbody.innerHTML =
-    rows.map(
-      function(row){
-
-        return `
-
+  tbody.innerHTML = rows.map(function(row){
+    if(isBlue){
+      return `<tr>
+        <td class="piece-id">${formatNumber(row.piece_no)}</td>
+        <td>${formatNumber(row.thickness_mm)}</td>
+        <td>${formatNumber(row.width_mm)}</td>
+        <td>${formatNumber(row.length_mm)}</td>
+        <td class="number">${Number(row.volume_cbm||0).toFixed(6)}</td>
+      </tr>`;
+    }
+    return `
 <tr>
-
-<td class="piece-id">
-${escapeHTML(row.piece_id)}
-</td>
-
-<td>
-${row.thickness ?? "—"}
-</td>
-
-<td>
-${row.width ?? "—"}
-</td>
-
-<td>
-${row.length ?? "—"}
-</td>
-
-<td>
-
-${
-  row.grade
-  ?
-  `<span class="pill">
-    ${escapeHTML(row.grade)}
-  </span>`
-  :
-  "—"
-}
-
-</td>
-
-<td class="number">
-${formatNumber(row.qty)}
-</td>
-
-<td>
-${
-  row.rack
-  ?
-  escapeHTML(row.rack)
-  :
-  "—"
-}
-</td>
-
-<td>
-
-${
-  row.status
-  ?
-  `<span class="pill">
-    ${escapeHTML(row.status)}
-  </span>`
-  :
-  "—"
-}
-
-</td>
-
-</tr>
-
-`;
-
-      }
-    )
-    .join("");
+<td class="piece-id">${escapeHTML(row.piece_id)}</td>
+<td>${row.thickness ?? "—"}</td>
+<td>${row.width ?? "—"}</td>
+<td>${row.length ?? "—"}</td>
+<td>${row.grade ? `<span class="pill">${escapeHTML(row.grade)}</span>` : "—"}</td>
+<td class="number">${formatNumber(row.qty)}</td>
+<td>${row.rack ? escapeHTML(row.rack) : "—"}</td>
+<td>${row.status ? `<span class="pill">${escapeHTML(row.status)}</span>` : "—"}</td>
+</tr>`;
+  }).join("");
 
 }
 
@@ -1953,47 +1900,21 @@ ${
    SORT HEADERS
    --------------------------------------------------------- */
 
-document
-.querySelectorAll(
-  "th[data-key]"
-)
-.forEach(
-  function(th){
-
-    th.addEventListener(
-      "click",
-      function(){
-
-        const key =
-          th.dataset.key;
-
-
-        if(
-          sortKey ===
-          key
-        ){
-
-          sortDirection *=
-            -1;
-
-        }else{
-
-          sortKey =
-            key;
-
-          sortDirection =
-            1;
-
-        }
-
-
-        render();
-
+function bindSortHeaders(){
+  document.querySelectorAll("th[data-key]").forEach(function(th){
+    th.onclick = function(){
+      const key = th.dataset.key;
+      if(sortKey === key){
+        sortDirection *= -1;
+      }else{
+        sortKey = key;
+        sortDirection = 1;
       }
-    );
-
-  }
-);
+      render();
+    };
+  });
+}
+bindSortHeaders();
 
 
 /* ---------------------------------------------------------
