@@ -807,20 +807,17 @@ body.pointer-hover .cursor-ring{
     <span class="blu-tag">Separate from master inventory</span>
   </div>
   <div class="blu-summary">
-    <span><strong id="bluPcs">86</strong><br>timber pcs</span>
-    <span><strong id="bluCbm">0.965</strong><br>timber CBM</span>
+    <span><strong id="bluPcs">86</strong><br>Excel records</span>
+    <span><strong id="bluCbm">0.965</strong><br>total CBM</span>
     <span><strong id="bluLength">240.85 m</strong><br>total length</span>
-    <span><strong>3</strong><br>beams · 14×14×250</span>
-    <span><strong>6</strong><br>drums</span>
   </div>
   <div class="table-shell">
     <table class="blu-table">
-      <thead><tr><th>Record ID</th><th>Item</th><th>Thickness</th><th>Width</th><th>Length</th><th>Qty</th><th>CBM</th><th>Source</th></tr></thead>
+      <thead><tr><th>Excel No.</th><th>Material</th><th>Thickness</th><th>Width</th><th>Length</th><th>Qty</th><th>CBM</th></tr></thead>
       <tbody id="bluTimberRows"></tbody>
     </table>
   </div>
-  <div id="bluAdditionalItems" class="blu-note"></div>
-  <div class="blu-note">Tabletops and table set are included as categories with quantity/specifications marked TBC because the supplied workbook does not list dimensions or quantities for those items. Beam dimensions are displayed exactly as supplied; their unit convention is not stated.</div>
+  <div id="bluPdfNotes" class="blu-note"></div>
 </section>
 
 <section class="toolbar">
@@ -1240,13 +1237,16 @@ async function showBluView(){
     document.getElementById("bluCbm").textContent = Number(blu.summary.timber_cbm).toFixed(3);
     document.getElementById("bluLength").textContent = Number(blu.summary.timber_total_length_m).toFixed(2)+" m";
     document.getElementById("bluTimberRows").innerHTML = (blu.timber_records||[]).map(r =>
-      `<tr><td class="piece-id">${escapeHTML(r.record_id)}</td><td>${escapeHTML(r.item)}</td><td>${fmt(r.thickness_mm)} mm</td><td>${fmt(r.width_mm)} mm</td><td>${fmt(r.length_mm)} mm</td><td>${fmt(r.qty)}</td><td>${Number(r.volume_cbm||0).toFixed(5)}</td><td><span class="blu-tag">${escapeHTML(r.source)}</span></td></tr>`
+      `<tr><td class="piece-id">${fmt(r.piece_no)}</td><td>${escapeHTML(r.item)}</td><td>${fmt(r.thickness_mm)} mm</td><td>${fmt(r.width_mm)} mm</td><td>${fmt(r.length_mm)} mm</td><td>${fmt(r.qty)}</td><td>${Number(r.volume_cbm||0).toFixed(5)}</td></tr>`
     ).join("");
-    document.getElementById("bluAdditionalItems").innerHTML = (blu.additional_items||[]).map(x =>
-      `<div><b>${escapeHTML(x.item)}</b> — ${escapeHTML(x.description)} · Qty: ${x.qty==null?"TBC":fmt(x.qty)} · ${escapeHTML(x.note||"")}</div>`
+    const pdf = blu.pdf_reference || {};
+    const pdfRows = (pdf.entries||[]).map(x =>
+      `<div><strong>${escapeHTML(x.label)}</strong> — ${fmt(x.pcs)} pcs · ${Number(x.cbm).toFixed(3)} m³${x.detail ? " · "+escapeHTML(x.detail) : ""}</div>`
     ).join("");
+    document.getElementById("bluPdfNotes").innerHTML =
+      `<div><strong>PDF reference · ${escapeHTML(pdf.source||"")}</strong></div>${pdfRows}<div>${escapeHTML(pdf.bambu_total_context||"")}</div><div>${escapeHTML(pdf.excel_pdf_note||"")}</div>`;
   }catch(error){
-    document.getElementById("bluTimberRows").innerHTML = '<tr><td colspan="8">Unable to load Blu inventory data.</td></tr>';
+    document.getElementById("bluTimberRows").innerHTML = '<tr><td colspan="7">Unable to load Blue inventory data.</td></tr>';
   }
 }
 
