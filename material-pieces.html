@@ -803,8 +803,7 @@ body.pointer-hover .cursor-ring{
 </style>
 <section id="bluInventoryPanel" aria-label="Blue">
   <div class="blu-head">
-    <div><div class="kicker">from Blu, Nov 2026 · outside office</div><h3>Blue</h3></div>
-    <span class="blu-tag">Separate from master inventory</span>
+    <div><h3>Blue</h3></div>
   </div>
   <div class="blu-summary">
     <span><strong id="bluPcs">86</strong><br>Excel records</span>
@@ -817,7 +816,6 @@ body.pointer-hover .cursor-ring{
       <tbody id="bluTimberRows"></tbody>
     </table>
   </div>
-  <div id="bluPdfNotes" class="blu-note">Blue inventory · 86 timber records from the supplied Excel workbook.</div>
 </section>
 
 <section class="toolbar">
@@ -1243,8 +1241,6 @@ async function showBluView(){
     document.getElementById("bluTimberRows").innerHTML = (blu.timber_records||[]).map(r =>
       `<tr><td class="piece-id">${fmt(r.piece_no)}</td><td>${fmt(r.thickness_mm)}</td><td>${fmt(r.width_mm)}</td><td>${fmt(r.length_mm)}</td><td>${Number(r.volume_cbm||0).toFixed(6)}</td></tr>`
     ).join("");
-    document.getElementById("bluPdfNotes").textContent =
-      `Blue inventory from the supplied Excel workbook · ${fmt(blu.summary.timber_pcs)} timber records.`;
     document.getElementById("viewName").textContent = "Blue";
     document.getElementById("footPcs").textContent = fmt(blu.summary.timber_pcs);
     document.getElementById("footCbm").textContent = Number(blu.summary.timber_cbm).toFixed(3);
