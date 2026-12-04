@@ -813,7 +813,7 @@ body.pointer-hover .cursor-ring{
   </div>
   <div class="table-shell">
     <table class="blu-table">
-      <thead><tr><th>Excel No.</th><th>Material</th><th>Thickness</th><th>Width</th><th>Length</th><th>Qty</th><th>CBM</th></tr></thead>
+      <thead><tr><th>No.</th><th>Thickness (mm)</th><th>Width (mm)</th><th>Length (mm)</th><th>Volume (CBM)</th></tr></thead>
       <tbody id="bluTimberRows"></tbody>
     </table>
   </div>
@@ -1237,7 +1237,7 @@ async function showBluView(){
     document.getElementById("bluCbm").textContent = Number(blu.summary.timber_cbm).toFixed(3);
     document.getElementById("bluLength").textContent = Number(blu.summary.timber_total_length_m).toFixed(2)+" m";
     document.getElementById("bluTimberRows").innerHTML = (blu.timber_records||[]).map(r =>
-      `<tr><td class="piece-id">${fmt(r.piece_no)}</td><td>${escapeHTML(r.item)}</td><td>${fmt(r.thickness_mm)} mm</td><td>${fmt(r.width_mm)} mm</td><td>${fmt(r.length_mm)} mm</td><td>${fmt(r.qty)}</td><td>${Number(r.volume_cbm||0).toFixed(5)}</td></tr>`
+      `<tr><td class="piece-id">${fmt(r.piece_no)}</td><td>${fmt(r.thickness_mm)}</td><td>${fmt(r.width_mm)}</td><td>${fmt(r.length_mm)}</td><td>${Number(r.volume_cbm||0).toFixed(6)}</td></tr>`
     ).join("");
     const pdf = blu.pdf_reference || {};
     const pdfRows = (pdf.entries||[]).map(x =>
@@ -1246,7 +1246,7 @@ async function showBluView(){
     document.getElementById("bluPdfNotes").innerHTML =
       `<div><strong>PDF reference · ${escapeHTML(pdf.source||"")}</strong></div>${pdfRows}<div>${escapeHTML(pdf.bambu_total_context||"")}</div><div>${escapeHTML(pdf.excel_pdf_note||"")}</div>`;
   }catch(error){
-    document.getElementById("bluTimberRows").innerHTML = '<tr><td colspan="7">Unable to load Blue inventory data.</td></tr>';
+    document.getElementById("bluTimberRows").innerHTML = '<tr><td colspan="5">Unable to load Blue inventory data.</td></tr>';
   }
 }
 
