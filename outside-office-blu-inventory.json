@@ -1,6 +1,18 @@
 {
-  "title":"Outside Office / Blu Inventory",
-  "source_label":"from Blu, Nov 2026",
-  "location_tag":"outside office",
-  "timber_records":[]
+  "title": "Outside Office / Blu Inventory",
+  "source_file": "Timber_Dimensions_Volume_Table.xlsx",
+  "source_sheet": "Dimensions & Volume",
+  "source_label": "from Blu, Nov 2026",
+  "location_tag": "outside office",
+  "summary": {"timber_pcs": 86, "timber_cbm": 0.964592, "timber_total_length_m": 240.85},
+  "timber_records": [
+    {"record_id":"BLU-TK-001","item":"Teak board","category":"Timber","piece_no":1,"thickness_mm":40,"width_mm":160,"length_mm":2900,"qty":1,"volume_cbm":0.01856,"source":"from Blu, Nov 2026","location_tag":"outside office"},
+    {"record_id":"BLU-TK-002","item":"Teak board","category":"Timber","piece_no":2,"thickness_mm":40,"width_mm":120,"length_mm":2700,"qty":1,"volume_cbm":0.01296,"source":"from Blu, Nov 2026","location_tag":"outside office"}
+  ],
+  "additional_items": [
+    {"item":"Beam","description":"14 × 14 × 250","qty":3,"category":"Beam","volume_cbm":null,"source":"from Blu, Nov 2026","location_tag":"outside office","note":"Dimensions preserved exactly as supplied; unit and length convention not clarified."},
+    {"item":"Tabletops","description":"Dimensions not supplied","qty":null,"category":"Tabletops","source":"from Blu, Nov 2026","location_tag":"outside office","note":"Quantity and dimensions TBC."},
+    {"item":"Table set","description":"Details not supplied","qty":null,"category":"Table set","source":"from Blu, Nov 2026","location_tag":"outside office","note":"Quantity and specifications TBC."},
+    {"item":"Drums","description":"Details not supplied","qty":6,"category":"Drums","volume_cbm":null,"source":"from Blu, Nov 2026","location_tag":"outside office","note":"Dimensions and volume not supplied."}
+  ]
 }
